@@ -1,0 +1,9 @@
+aws_profile         = "hvillavicencio"
+expected_account_id = "123456789012"
+
+# Mantener la misma configuración en ambas regiones para comparar con las mismas condiciones.
+lambda_memory_mb = 512
+work_units       = 100000
+
+# Para un dashboard alojado en un origen concreto, reemplazar "*".
+cors_allowed_origin = "*"

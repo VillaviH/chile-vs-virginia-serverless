@@ -1,0 +1,41 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.5.7"
+
+      - name: Pruebas JavaScript
+        run: |
+          npm test
+          npm run check
+
+      - name: Validar Python
+        run: python3 -m py_compile scripts/update-pricing.py
+
+      - name: Formato Terraform
+        run: terraform fmt -check -recursive
+        working-directory: terraform
+
+      - name: Validar Terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
+        working-directory: terraform

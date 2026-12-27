@@ -1,0 +1,7 @@
+{
+  "app": "chile-vs-virginia-serverless",
+  "environment": "preview",
+  "region": "us-east-1",
+  "url": "https://preview-xsp2--chile-vs-virginia-serverless.amplify.app",
+  "deployedAt": "2026-12-27T17:22:00-05:00"
+}

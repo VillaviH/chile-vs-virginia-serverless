@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Latencia desde Ecuador y costos de una misma aplicación serverless en AWS Chile y Virginia.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.execute-api.sa-west-1.amazonaws.com https://*.execute-api.us-east-1.amazonaws.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+  <title>¿Chile o Virginia? Que no decida el mapa por ti</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">AWS Community Builder · Serverless sin fronteras</p>
+      <h1>¿Chile o Virginia?<br><span>Que no decida el mapa por ti</span></h1>
+      <p class="subtitle">Latencia desde Ecuador y costos de una misma aplicación serverless en ambas regiones.</p>
+      <div class="badges">
+        <span>sa-west-1</span>
+        <span>us-east-1</span>
+        <span>Terraform</span>
+        <span>Amplify Gen 3</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="notice">
+      <strong>Medición preliminar y reproducible.</strong>
+      <span id="sample-context">Cargando datos…</span>
+      Una sola sonda no representa a todo Ecuador.
+    </section>
+
+    <section aria-labelledby="regions-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow dark">Resultado principal</p>
+          <h2 id="regions-title">La misma aplicación, dos regiones</h2>
+        </div>
+        <a class="repo-link" href="https://github.com/VillaviH/chile-vs-virginia-serverless" rel="noopener">Ver código y datos</a>
+      </div>
+      <div class="region-grid">
+        <article class="region-card chile">
+          <div class="region-title">
+            <div><span class="flag">CL</span><h3>Chile</h3></div>
+            <code>sa-west-1</code>
+          </div>
+          <dl>
+            <div><dt>p50 cálido</dt><dd id="chile-p50">—</dd></div>
+            <div><dt>p95 cálido</dt><dd id="chile-p95">—</dd></div>
+            <div><dt>Muestras</dt><dd id="chile-samples">—</dd></div>
+            <div><dt>Errores</dt><dd id="chile-errors">—</dd></div>
+          </dl>
+        </article>
+        <article class="region-card virginia">
+          <div class="region-title">
+            <div><span class="flag">VA</span><h3>Virginia</h3></div>
+            <code>us-east-1</code>
+          </div>
+          <dl>
+            <div><dt>p50 cálido</dt><dd id="virginia-p50">—</dd></div>
+            <div><dt>p95 cálido</dt><dd id="virginia-p95">—</dd></div>
+            <div><dt>Muestras</dt><dd id="virginia-samples">—</dd></div>
+            <div><dt>Errores</dt><dd id="virginia-errors">—</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow dark">Prueba desde tu navegador</p>
+      <h2>¿Qué ruta te conviene a ti?</h2>
+      <p class="muted">Esta prueba usa tu red e ISP. No sustituye las mediciones controladas del artículo.</p>
+      <div class="actions">
+        <button id="run-browser-test" type="button">Ejecutar 10 solicitudes por región</button>
+        <span id="browser-progress" role="status">Listo para medir /ping.</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Región</th><th>Muestras</th><th>p50</th><th>p95</th><th>Errores</th></tr></thead>
+          <tbody id="browser-results"><tr><td colspan="5" class="empty">Aún no se ejecuta una prueba en este navegador.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow dark">Datos publicados</p>
+      <h2>Latencia y duración de Lambda</h2>
+      <div id="latency-bars" class="bars"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ruta</th><th>Región</th><th>Muestras</th><th>p50</th><th>p95</th><th>p99</th><th>Jitter</th><th>Billed p50</th><th>Errores</th></tr>
+          </thead>
+          <tbody id="published-results"></tbody>
+        </table>
+      </div>
+      <p class="footnote">p50/p95/p99 usan nearest-rank. “Billed p50” proviene de los eventos REPORT de Lambda e incluye la duración facturable.</p>
+    </section>
+
+    <section class="panel cost-panel">
+      <p class="eyebrow dark">Calculadora</p>
+      <h2>Compara el costo mensual</h2>
+      <p class="muted">Escenario On Demand, sin free tier. Los precios se descargan de AWS Price List.</p>
+      <form id="cost-form" class="cost-form">
+        <label>Solicitudes mensuales
+          <input id="monthly-requests" type="number" min="1" step="1" value="1000000" required>
+        </label>
+        <label>Duración común opcional (ms)
+          <input id="duration-override" type="number" min="1" step="0.1" placeholder="Usar Billed p50 medido">
+        </label>
+        <label>Memoria Lambda (MB)
+          <input id="memory-mb" type="number" min="128" max="10240" step="1" value="512" required>
+        </label>
+        <label>Respuesta por solicitud (KB)
+          <input id="response-kb" type="number" min="0" step="0.1" value="1" required>
+        </label>
+        <button type="submit">Calcular</button>
+      </form>
+      <div class="scenario-buttons" aria-label="Escenarios">
+        <button type="button" data-requests="1000000">1 millón</button>
+        <button type="button" data-requests="10000000">10 millones</button>
+        <button type="button" data-requests="100000000">100 millones</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Concepto</th><th>Chile · sa-west-1</th><th>Virginia · us-east-1</th></tr></thead>
+          <tbody id="cost-results"></tbody>
+        </table>
+      </div>
+      <p id="pricing-context" class="footnote"></p>
+      <ul id="pricing-assumptions" class="assumptions"></ul>
+    </section>
+
+    <section class="method-grid">
+      <article>
+        <h2>Cómo se mide</h2>
+        <p>API Gateway REST regional y Lambda con el mismo código, runtime, memoria y arquitectura. Las solicitudes se alternan entre regiones para reducir sesgos de orden.</p>
+      </article>
+      <article>
+        <h2>Qué no mide</h2>
+        <p>No es una prueba de pérdida de paquetes ni de toda la red ecuatoriana. El navegador mide HTTP; la sonda controlada usa una única red de origen.</p>
+      </article>
+      <article>
+        <h2>Cómo decidir</h2>
+        <p>Compara p95, variabilidad, errores y costo con tu SLO. Si ambas regiones cumplen, evalúa precio, residencia de datos, servicios disponibles y operación.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Proyecto educativo · Los datos no constituyen una recomendación universal de región. <a href="https://github.com/VillaviH/chile-vs-virginia-serverless">Repositorio público</a>.</div>
+  </footer>
+</body>
+</html>

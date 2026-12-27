@@ -1,0 +1,23 @@
+{
+  "label": "Ecuador · red del autor",
+  "location": {
+    "country": "EC",
+    "city": null,
+    "isp": null,
+    "connection": null
+  },
+  "iterations": 50,
+  "warmup": 3,
+  "delayMs": 250,
+  "timeoutMs": 10000,
+  "endpoints": {
+    "sa-west-1": {
+      "label": "Chile",
+      "url": "https://REEMPLAZAR.execute-api.sa-west-1.amazonaws.com"
+    },
+    "us-east-1": {
+      "label": "Virginia",
+      "url": "https://REEMPLAZAR.execute-api.us-east-1.amazonaws.com"
+    }
+  }
+}

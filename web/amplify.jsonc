@@ -1,0 +1,8 @@
+{
+  "name": "chile-vs-virginia-serverless",
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "public"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "chile-vs-virginia-serverless",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Benchmark reproducible de una aplicación serverless en AWS Chile y Virginia, medido desde Ecuador.",
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "configure": "node scripts/configure.mjs",
+    "measure": "node scripts/measure.mjs",
+    "collect": "node scripts/collect-lambda-metrics.mjs",
+    "summarize": "node scripts/summarize.mjs",
+    "pricing": "python3 scripts/update-pricing.py",
+    "article": "node scripts/generate-article.mjs && pandoc docs/articulo.md --toc --number-sections --metadata lang=es-EC -o docs/articulo.docx",
+    "check": "node --check lambda/index.mjs && node --check scripts/measure.mjs && node --check scripts/summarize.mjs && node --check scripts/demo.mjs && node --check scripts/generate-article.mjs && node --check web/public/app.js",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

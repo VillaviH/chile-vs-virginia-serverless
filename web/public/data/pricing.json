@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2026-12-27T16:55:52.483441+00:00",
+  "currency": "USD",
+  "source": {
+    "name": "AWS Price List Query API",
+    "endpoint": "https://api.pricing.us-east-1.amazonaws.com",
+    "lambdaPricing": "https://aws.amazon.com/lambda/pricing/",
+    "apiGatewayPricing": "https://aws.amazon.com/api-gateway/pricing/",
+    "dataTransferPricing": "https://aws.amazon.com/ec2/pricing/on-demand/#Data_Transfer"
+  },
+  "assumptions": [
+    "Precios On Demand del primer tramo, sin free tier, Savings Plans ni compromisos.",
+    "Lambda ARM64, medido en GB-segundo.",
+    "API Gateway REST API regional, no HTTP API.",
+    "Transferencia a Internet del primer tramo de 10 TB; no se descuenta la franquicia global.",
+    "No incluye CloudWatch Logs, Amplify, soporte, NAT Gateway ni otros servicios.",
+    "El costo real depende del volumen, los tramos alcanzados y la arquitectura de cada carga."
+  ],
+  "regions": {
+    "sa-west-1": {
+      "label": "Chile",
+      "lambda": {
+        "architecture": "arm64",
+        "duration": {
+          "usd": 1.46667e-05,
+          "unit": "Lambda-GB-Second",
+          "description": "$0.0000146667 per Lambda-GB-Second from 0 to 7.50B for Lambda-GB-Second-ARM in South America (Chile)",
+          "beginRange": "0",
+          "endRange": "7500000000",
+          "rateCode": "3K7FRNFY6NU8GPC9.JRTCKXETXF.6NBUNBXSC3"
+        },
+        "requests": {
+          "usd": 2.2e-07,
+          "unit": "Requests",
+          "description": "$0.00000022 per Request for Request-ARM in South America (Chile)",
+          "beginRange": "0",
+          "endRange": "Inf",
+          "rateCode": "5ZYZJ29X3PDJ9BZK.JRTCKXETXF.6YS6EN2CT7"
+        }
+      },
+      "apiGateway": {
+        "type": "REST API regional",
+        "requests": {
+          "usd": 3.85e-06,
+          "unit": "Requests",
+          "description": "$3.85 per million requests - first 333M for requests per month",
+          "beginRange": "0",
+          "endRange": "333000000",
+          "rateCode": "3QSTWPBSXYVDPC2U.JRTCKXETXF.QS4VQ8N7FD"
+        }
+      },
+      "dataTransfer": {
+        "internet": {
+          "usd": 0.15,
+          "unit": "GB",
+          "description": "$0.15 per GB for the first 10 TB - Data Transfer Out to the Internet from South America (Chile)",
+          "beginRange": "0",
+          "endRange": "10240",
+          "rateCode": "ANF6HRJ7TAPS2FY3.JRTCKXETXF.Q3Z75P77EN"
+        }
+      }
+    },
+    "us-east-1": {
+      "label": "Virginia",
+      "lambda": {
+        "architecture": "arm64",
+        "duration": {
+          "usd": 1.33334e-05,
+          "unit": "Lambda-GB-Second",
+          "description": "AWS Lambda - Total Compute for ARM - US East (Northern Virginia)-Tier-1",
+          "beginRange": "0",
+          "endRange": "7500000000",
+          "rateCode": "72SBSFWPMDTH8S3J.JRTCKXETXF.6NBUNBXSC3"
+        },
+        "requests": {
+          "usd": 2e-07,
+          "unit": "Requests",
+          "description": "AWS Lambda - Total Requests for ARM - US East (Northern Virginia)",
+          "beginRange": "0",
+          "endRange": "Inf",
+          "rateCode": "K7BX6567RJ67A2KE.JRTCKXETXF.6YS6EN2CT7"
+        }
+      },
+      "apiGateway": {
+        "type": "REST API regional",
+        "requests": {
+          "usd": 3.5e-06,
+          "unit": "Requests",
+          "description": "$3.50/million requests - first 333 million requests/month",
+          "beginRange": "0",
+          "endRange": "333000000",
+          "rateCode": "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.QS4VQ8N7FD"
+        }
+      },
+      "dataTransfer": {
+        "internet": {
+          "usd": 0.09,
+          "unit": "GB",
+          "description": "$0.090 per GB - first 10 TB / month data transfer out beyond the global free tier",
+          "beginRange": "0",
+          "endRange": "10240",
+          "rateCode": "HQEH3ZWJVT46JHRG.JRTCKXETXF.Q3Z75P77EN"
+        }
+      }
+    }
+  }
+}

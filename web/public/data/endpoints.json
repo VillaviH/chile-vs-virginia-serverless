@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-27T17:12:44.949Z",
+  "note": "Endpoints públicos de la demo. Sin credenciales, con throttling y concurrencia limitada.",
+  "endpoints": {
+    "sa-west-1": {
+      "label": "Chile",
+      "url": "https://4vc417yu51.execute-api.sa-west-1.amazonaws.com/demo"
+    },
+    "us-east-1": {
+      "label": "Virginia",
+      "url": "https://ht60z3bcte.execute-api.us-east-1.amazonaws.com/demo"
+    }
+  }
+}
