@@ -33,7 +33,7 @@ async function main() {
 
   const publicEndpoints = {
     generatedAt: new Date().toISOString(),
-    note: "Endpoints públicos de la demo. Sin credenciales, con throttling y concurrencia limitada.",
+    note: "Endpoints públicos de la demo. Sin credenciales, con throttling y cuota de concurrencia de la cuenta.",
     endpoints: config.endpoints
   };
   const publicPath = path.join(ROOT, "web/public/data/endpoints.json");
