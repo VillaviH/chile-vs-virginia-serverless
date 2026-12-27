@@ -64,29 +64,38 @@ function setCard(region, group) {
 function renderBars(groups) {
   const container = $("#latency-bars");
   container.replaceChildren();
-  const max = Math.max(...groups.map((group) => group.warmLatencyMs?.p95 ?? 0), 1);
+  const routes = [...new Set(groups.map((group) => group.route))].sort();
 
-  for (const group of groups) {
-    const value = group.warmLatencyMs?.p95;
-    const row = document.createElement("div");
-    row.className = "bar-row";
+  for (const route of routes) {
+    const routeGroups = groups.filter((group) => group.route === route);
+    const max = Math.max(...routeGroups.map((group) => group.warmLatencyMs?.p95 ?? 0), 1);
+    const heading = document.createElement("p");
+    heading.className = "chart-route";
+    heading.textContent = route;
+    container.append(heading);
 
-    const label = document.createElement("span");
-    label.textContent = `${group.route} · ${REGION_NAMES[group.region]}`;
+    for (const group of routeGroups) {
+      const value = group.warmLatencyMs?.p95;
+      const row = document.createElement("div");
+      row.className = "bar-row";
 
-    const track = document.createElement("div");
-    track.className = "bar-track";
-    const fill = document.createElement("div");
-    fill.className = `bar-fill ${group.region}`;
-    fill.style.width = `${value == null ? 0 : Math.max(1, (value / max) * 100)}%`;
-    track.append(fill);
+      const label = document.createElement("span");
+      label.textContent = REGION_NAMES[group.region];
 
-    const number = document.createElement("span");
-    number.className = "bar-value";
-    number.textContent = formatMs(value);
+      const track = document.createElement("div");
+      track.className = "bar-track";
+      const fill = document.createElement("div");
+      fill.className = `bar-fill ${group.region}`;
+      fill.style.width = `${value == null ? 0 : Math.max(1, (value / max) * 100)}%`;
+      track.append(fill);
 
-    row.append(label, track, number);
-    container.append(row);
+      const number = document.createElement("span");
+      number.className = "bar-value";
+      number.textContent = formatMs(value);
+
+      row.append(label, track, number);
+      container.append(row);
+    }
   }
 }
 

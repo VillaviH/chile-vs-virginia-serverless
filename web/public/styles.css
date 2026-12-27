@@ -78,8 +78,9 @@ td { font-size: .9rem; }
 tbody tr:last-child td { border-bottom: 0; }
 .empty { color: var(--muted); text-align: center; }
 
-.bars { display: grid; gap: 12px; margin: 20px 0; }
-.bar-row { display: grid; grid-template-columns: 180px 1fr 90px; gap: 12px; align-items: center; }
+.bars { display: grid; gap: 10px; margin: 20px 0; }
+.chart-route { margin: 12px 0 0; color: var(--muted); font-size: .76rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.bar-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 12px; align-items: center; }
 .bar-track { height: 15px; overflow: hidden; border-radius: 999px; background: #e6ebf2; }
 .bar-fill { height: 100%; min-width: 3px; border-radius: inherit; }
 .bar-fill.sa-west-1 { background: var(--chile); }
