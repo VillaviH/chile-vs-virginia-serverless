@@ -123,8 +123,8 @@ function parseCli() {
     }
   });
 
-  if (!["/ping", "/work"].includes(values.route)) {
-    throw new Error("--route debe ser /ping o /work");
+  if (!["/ping", "/work", "/db-read", "/db-write"].includes(values.route)) {
+    throw new Error("--route debe ser /ping, /work, /db-read o /db-write");
   }
   return values;
 }
@@ -189,6 +189,10 @@ async function main() {
           coldStart: body?.coldStart ?? false,
           initDurationMs: body?.initDurationMs ?? null,
           handlerDurationMs: body?.handlerDurationMs ?? null,
+          dynamoLatencyMs: body?.dynamoLatencyMs ?? null,
+          operation: body?.operation ?? null,
+          itemFound: body?.itemFound ?? null,
+          itemBytes: body?.itemBytes ?? null,
           workUnits: body?.workUnits ?? 0,
           memoryMb: body?.memoryMb ?? null
         });

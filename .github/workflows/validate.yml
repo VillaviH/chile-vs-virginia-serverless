@@ -22,6 +22,12 @@ jobs:
         with:
           terraform_version: "1.5.7"
 
+      - name: Instalar Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      - name: Construir Lambda y diagramas
+        run: npm run build
+
       - name: Pruebas JavaScript
         run: |
           npm test

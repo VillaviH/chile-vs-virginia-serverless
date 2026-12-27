@@ -1,0 +1,69 @@
+digraph arquitectura {
+  graph [
+    bgcolor="#f4f6fa",
+    pad="0.35",
+    nodesep="0.55",
+    ranksep="0.85",
+    fontname="Helvetica",
+    labelloc="t",
+    label="Chile o Virginia para serverless\nLa misma sonda, la misma aplicación y datos locales en cada región",
+    fontsize=24
+  ];
+
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="Helvetica",
+    fontsize=12,
+    color="#d7dfeb",
+    fillcolor="#ffffff",
+    penwidth=1.3,
+    margin="0.18,0.12"
+  ];
+  edge [fontname="Helvetica", fontsize=10, color="#647087", arrowsize=0.8];
+
+  sonda [label="Sonda en Ecuador\nHTTP secuencial · orden ABBA", fillcolor="#fff3d6", color="#d9962b"];
+  resultados [label="JSON / CSV\nAWS Price List", fillcolor="#eef4ff", color="#4a78c2"];
+  amplify [label="Amplify Gen 3\nDashboard y artículo\nFuera de la medición", fillcolor="#eaf2ff", color="#326bc2"];
+
+  subgraph cluster_chile {
+    label="AWS Chile · sa-west-1";
+    labelloc="t";
+    fontsize=17;
+    fontcolor="#9f3f36";
+    color="#d9564a";
+    style="rounded,dashed";
+    bgcolor="#fff9f8";
+    margin=20;
+
+    api_chile [label="API Gateway\nREST regional"];
+    lambda_chile [label="Lambda\nNode.js 22 · arm64\n/ping · /work\n/db-read · /db-write"];
+    db_chile [label="DynamoDB\nOn-Demand\nTabla Chile", shape=cylinder, fillcolor="#fff0ed", color="#d9564a"];
+
+    api_chile -> lambda_chile [label="Escenario A y B"];
+    lambda_chile -> db_chile [label="Escenario B", color="#d9564a", fontcolor="#9f3f36"];
+  }
+
+  subgraph cluster_virginia {
+    label="AWS Norte de Virginia · us-east-1";
+    labelloc="t";
+    fontsize=17;
+    fontcolor="#244f91";
+    color="#326bc2";
+    style="rounded,dashed";
+    bgcolor="#f7faff";
+    margin=20;
+
+    api_virginia [label="API Gateway\nREST regional"];
+    lambda_virginia [label="Lambda\nNode.js 22 · arm64\n/ping · /work\n/db-read · /db-write"];
+    db_virginia [label="DynamoDB\nOn-Demand\nTabla Virginia", shape=cylinder, fillcolor="#edf4ff", color="#326bc2"];
+
+    api_virginia -> lambda_virginia [label="Escenario A y B"];
+    lambda_virginia -> db_virginia [label="Escenario B", color="#326bc2", fontcolor="#244f91"];
+  }
+
+  sonda -> api_chile [label="HTTPS", color="#d9564a", fontcolor="#9f3f36"];
+  sonda -> api_virginia [label="HTTPS", color="#326bc2", fontcolor="#244f91"];
+  sonda -> resultados [style=dashed, label="muestras"];
+  resultados -> amplify [style=dashed, label="publicación"];
+}

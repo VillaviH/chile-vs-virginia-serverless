@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "retrievedAt": "2026-12-27T16:55:52.483441+00:00",
+  "retrievedAt": "2026-12-27T18:12:04.570524+00:00",
   "currency": "USD",
   "source": {
     "name": "AWS Price List Query API",
@@ -14,7 +14,8 @@
     "Lambda ARM64, medido en GB-segundo.",
     "API Gateway REST API regional, no HTTP API.",
     "Transferencia a Internet del primer tramo de 10 TB; no se descuenta la franquicia global.",
-    "No incluye CloudWatch Logs, Amplify, soporte, NAT Gateway ni otros servicios.",
+    "DynamoDB On-Demand: una unidad de lectura y una de escritura por transacción del escenario B.",
+    "No incluye almacenamiento ni backups de DynamoDB, CloudWatch Logs, Amplify, soporte, NAT Gateway ni otros servicios.",
     "El costo real depende del volumen, los tramos alcanzados y la arquitectura de cada carga."
   ],
   "regions": {
@@ -59,6 +60,25 @@
           "endRange": "10240",
           "rateCode": "ANF6HRJ7TAPS2FY3.JRTCKXETXF.Q3Z75P77EN"
         }
+      },
+      "dynamoDB": {
+        "billingMode": "PAY_PER_REQUEST",
+        "readRequestUnit": {
+          "usd": 1.375e-07,
+          "unit": "ReadRequestUnits",
+          "description": "$0.1375 per million DynamoDB Read Request Units in South America (Chile)",
+          "beginRange": "0",
+          "endRange": "Inf",
+          "rateCode": "EPWM33ZZFDHX9X8R.JRTCKXETXF.6YS6EN2CT7"
+        },
+        "writeRequestUnit": {
+          "usd": 6.875e-07,
+          "unit": "WriteRequestUnits",
+          "description": "$0.6875 per million DynamoDB Write Request Units in South America (Chile)",
+          "beginRange": "0",
+          "endRange": "Inf",
+          "rateCode": "37S46PXETH9XAVKX.JRTCKXETXF.6YS6EN2CT7"
+        }
       }
     },
     "us-east-1": {
@@ -101,6 +121,25 @@
           "beginRange": "0",
           "endRange": "10240",
           "rateCode": "HQEH3ZWJVT46JHRG.JRTCKXETXF.Q3Z75P77EN"
+        }
+      },
+      "dynamoDB": {
+        "billingMode": "PAY_PER_REQUEST",
+        "readRequestUnit": {
+          "usd": 1.25e-07,
+          "unit": "ReadRequestUnits",
+          "description": "$0.125 per million read request units (N. Virginia)",
+          "beginRange": "0",
+          "endRange": "Inf",
+          "rateCode": "4W4ZMC46EHE8XTTZ.JRTCKXETXF.6YS6EN2CT7"
+        },
+        "writeRequestUnit": {
+          "usd": 6.25e-07,
+          "unit": "WriteRequestUnits",
+          "description": "$0.625 per million write request units (N. Virginia)",
+          "beginRange": "0",
+          "endRange": "Inf",
+          "rateCode": "FGXVD96DKJMUASY3.JRTCKXETXF.6YS6EN2CT7"
         }
       }
     }

@@ -17,12 +17,16 @@ REGIONS = {
         "location": "South America (Chile)",
         "api_usagetype": "SAW1-ApiGatewayRequest",
         "egress_usagetype": "SAW1-DataTransfer-Out-Bytes",
+        "ddb_read_usagetype": "SAW1-ReadRequestUnits",
+        "ddb_write_usagetype": "SAW1-WriteRequestUnits",
     },
     "us-east-1": {
         "label": "Virginia",
         "location": "US East (N. Virginia)",
         "api_usagetype": "USE1-ApiGatewayRequest",
         "egress_usagetype": "DataTransfer-Out-Bytes",
+        "ddb_read_usagetype": "ReadRequestUnits",
+        "ddb_write_usagetype": "WriteRequestUnits",
     },
 }
 
@@ -109,7 +113,8 @@ def main():
             "Lambda ARM64, medido en GB-segundo.",
             "API Gateway REST API regional, no HTTP API.",
             "Transferencia a Internet del primer tramo de 10 TB; no se descuenta la franquicia global.",
-            "No incluye CloudWatch Logs, Amplify, soporte, NAT Gateway ni otros servicios.",
+            "DynamoDB On-Demand: una unidad de lectura y una de escritura por transacción del escenario B.",
+            "No incluye almacenamiento ni backups de DynamoDB, CloudWatch Logs, Amplify, soporte, NAT Gateway ni otros servicios.",
             "El costo real depende del volumen, los tramos alcanzados y la arquitectura de cada carga."
         ],
         "regions": {},
@@ -149,6 +154,22 @@ def main():
             ],
             args.profile,
         )
+        ddb_read = one_product(
+            "AmazonDynamoDB",
+            [
+                f"Type=TERM_MATCH,Field=regionCode,Value={region}",
+                f"Type=TERM_MATCH,Field=usagetype,Value={metadata['ddb_read_usagetype']}",
+            ],
+            args.profile,
+        )
+        ddb_write = one_product(
+            "AmazonDynamoDB",
+            [
+                f"Type=TERM_MATCH,Field=regionCode,Value={region}",
+                f"Type=TERM_MATCH,Field=usagetype,Value={metadata['ddb_write_usagetype']}",
+            ],
+            args.profile,
+        )
 
         output["regions"][region] = {
             "label": metadata["label"],
@@ -164,6 +185,11 @@ def main():
             "dataTransfer": {
                 "internet": first_tier(egress),
             },
+            "dynamoDB": {
+                "billingMode": "PAY_PER_REQUEST",
+                "readRequestUnit": first_tier(ddb_read),
+                "writeRequestUnit": first_tier(ddb_write),
+            },
         }
 
     output_path = ROOT / args.output
@@ -178,7 +204,8 @@ def main():
         print(
             f"{region}: Lambda {values['lambda']['duration']['usd']} USD/GB-s, "
             f"API {values['apiGateway']['requests']['usd']} USD/solicitud, "
-            f"egreso {values['dataTransfer']['internet']['usd']} USD/GB"
+            f"egreso {values['dataTransfer']['internet']['usd']} USD/GB, "
+            f"DynamoDB {values['dynamoDB']['readRequestUnit']['usd']} USD/RRU"
         )
     print(f"Archivo: {output_path.relative_to(ROOT)}")
 

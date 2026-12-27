@@ -134,9 +134,28 @@ function renderResults() {
   renderBars(results.groups);
 }
 
-function measuredDuration(region) {
-  const group = groupFor("/work", region);
+function measuredRouteDuration(region, route) {
+  const group = groupFor(route, region);
   return group?.billedDurationMs?.p50 ?? group?.handlerDurationMs?.p50 ?? 50;
+}
+
+function measuredDuration(region) {
+  return measuredRouteDuration(region, "/work");
+}
+
+function renderCostRows(selector, rows) {
+  const body = $(selector);
+  body.replaceChildren();
+  rows.forEach(([label, chileValue, virginiaValue], index) => {
+    const row = document.createElement("tr");
+    if (index === rows.length - 2) row.className = "total-row";
+    for (const value of [label, formatUsd(chileValue), formatUsd(virginiaValue)]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    body.append(row);
+  });
 }
 
 function calculateCosts() {
@@ -148,6 +167,7 @@ function calculateCosts() {
   if (!requests || requests < 1 || !memoryMb || memoryMb < 128 || responseKb < 0) return;
 
   const values = {};
+  const valuesB = {};
   for (const [region, prices] of Object.entries(state.pricing.regions)) {
     const durationMs = override > 0 ? override : measuredDuration(region);
     const gbSeconds = requests * (durationMs / 1000) * (memoryMb / 1024);
@@ -158,33 +178,65 @@ function calculateCosts() {
     const egress = egressGb * prices.dataTransfer.internet.usd;
     const total = api + lambdaRequests + lambdaCompute + egress;
     values[region] = { durationMs, gbSeconds, api, lambdaRequests, lambdaCompute, egressGb, egress, total };
+
+    if (prices.dynamoDB) {
+      const readDurationMs = override > 0 ? override : measuredRouteDuration(region, "/db-read");
+      const writeDurationMs = override > 0 ? override : measuredRouteDuration(region, "/db-write");
+      const apiB = 2 * requests * prices.apiGateway.requests.usd;
+      const lambdaRequestsB = 2 * requests * prices.lambda.requests.usd;
+      const computeB = requests * ((readDurationMs + writeDurationMs) / 1000) * (memoryMb / 1024) * prices.lambda.duration.usd;
+      const egressGbB = 2 * requests * responseKb / (1024 * 1024);
+      const egressB = egressGbB * prices.dataTransfer.internet.usd;
+      const ddbRead = requests * prices.dynamoDB.readRequestUnit.usd;
+      const ddbWrite = requests * prices.dynamoDB.writeRequestUnit.usd;
+      const totalB = apiB + lambdaRequestsB + computeB + egressB + ddbRead + ddbWrite;
+      valuesB[region] = {
+        readDurationMs,
+        writeDurationMs,
+        apiB,
+        lambdaRequestsB,
+        computeB,
+        egressGbB,
+        egressB,
+        ddbRead,
+        ddbWrite,
+        totalB
+      };
+    }
   }
 
   const chile = values["sa-west-1"];
   const virginia = values["us-east-1"];
-  const rows = [
+  renderCostRows("#cost-results", [
     ["API Gateway REST", chile.api, virginia.api],
     ["Solicitudes Lambda", chile.lambdaRequests, virginia.lambdaRequests],
     ["Cómputo Lambda", chile.lambdaCompute, virginia.lambdaCompute],
     ["Transferencia a Internet", chile.egress, virginia.egress],
     ["Total mensual", chile.total, virginia.total],
     ["Costo por millón", chile.total / requests * 1_000_000, virginia.total / requests * 1_000_000]
-  ];
-
-  const body = $("#cost-results");
-  body.replaceChildren();
-  rows.forEach(([label, chileValue, virginiaValue], index) => {
-    const row = document.createElement("tr");
-    if (index === rows.length - 2) row.className = "total-row";
-    for (const value of [label, formatUsd(chileValue), formatUsd(virginiaValue)]) {
-      const cell = document.createElement(index === 0 ? "td" : "td");
-      cell.textContent = value;
-      row.append(cell);
-    }
-    body.append(row);
-  });
+  ]);
 
   $("#pricing-context").textContent = `Duración usada: Chile ${chile.durationMs.toFixed(1)} ms; Virginia ${virginia.durationMs.toFixed(1)} ms. Egreso modelado: ${chile.egressGb.toFixed(4)} GB por región. Precios consultados: ${new Date(state.pricing.retrievedAt).toLocaleString("es-EC")}.`;
+
+  const chileB = valuesB["sa-west-1"];
+  const virginiaB = valuesB["us-east-1"];
+  if (!chileB || !virginiaB) {
+    $("#cost-results-b").innerHTML = '<tr><td colspan="3" class="empty">Ejecuta npm run pricing para incluir DynamoDB.</td></tr>';
+    return;
+  }
+
+  renderCostRows("#cost-results-b", [
+    ["API Gateway · 2 llamadas", chileB.apiB, virginiaB.apiB],
+    ["Lambda · 2 invocaciones", chileB.lambdaRequestsB, virginiaB.lambdaRequestsB],
+    ["Cómputo Lambda", chileB.computeB, virginiaB.computeB],
+    ["DynamoDB · lectura", chileB.ddbRead, virginiaB.ddbRead],
+    ["DynamoDB · escritura", chileB.ddbWrite, virginiaB.ddbWrite],
+    ["Transferencia a Internet", chileB.egressB, virginiaB.egressB],
+    ["Total mensual", chileB.totalB, virginiaB.totalB],
+    ["Costo por millón de transacciones", chileB.totalB / requests * 1_000_000, virginiaB.totalB / requests * 1_000_000]
+  ]);
+
+  $("#pricing-context-b").textContent = `Duraciones usadas por operación: Chile ${chileB.readDurationMs.toFixed(1)} ms lectura / ${chileB.writeDurationMs.toFixed(1)} ms escritura; Virginia ${virginiaB.readDurationMs.toFixed(1)} ms / ${virginiaB.writeDurationMs.toFixed(1)} ms. No incluye almacenamiento ni backups de DynamoDB.`;
 }
 
 function renderPricing() {

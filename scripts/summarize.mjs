@@ -122,6 +122,9 @@ async function main() {
     const handlerDurations = successful
       .map((sample) => sample.handlerDurationMs)
       .filter((value) => value != null);
+    const dynamoLatencies = successful
+      .map((sample) => sample.dynamoLatencyMs)
+      .filter((value) => value != null);
 
     return {
       route: group.route,
@@ -137,6 +140,7 @@ async function main() {
       jitterMs: jitter(group.samples),
       handlerDurationMs: latencyStats(handlerDurations),
       billedDurationMs: latencyStats(billedDurations),
+      dynamoLatencyMs: latencyStats(dynamoLatencies),
       meanResponseBytes: successful.length
         ? round(successful.reduce((sum, sample) => sum + (sample.responseBytes ?? 0), 0) / successful.length)
         : null,
@@ -160,7 +164,8 @@ async function main() {
     tlsMs: sample.tlsMs,
     coldStart: sample.coldStart,
     handlerDurationMs: sample.handlerDurationMs,
-    billedDurationMs: sample.billedDurationMs ?? null
+    billedDurationMs: sample.billedDurationMs ?? null,
+    dynamoLatencyMs: sample.dynamoLatencyMs ?? null
   })));
 
   const output = {
@@ -193,7 +198,7 @@ async function main() {
   const headers = [
     "runId", "route", "region", "iteration", "timestamp", "ok", "status",
     "totalMs", "ttfbMs", "dnsMs", "tcpMs", "tlsMs", "coldStart",
-    "handlerDurationMs", "billedDurationMs"
+    "handlerDurationMs", "billedDurationMs", "dynamoLatencyMs"
   ];
   const csv = [
     headers.join(","),

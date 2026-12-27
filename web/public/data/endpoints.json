@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T17:12:44.949Z",
+  "generatedAt": "2026-12-27T18:12:13.111Z",
   "note": "Endpoints públicos de la demo. Sin credenciales, con throttling y cuota de concurrencia de la cuenta.",
   "endpoints": {
     "sa-west-1": {

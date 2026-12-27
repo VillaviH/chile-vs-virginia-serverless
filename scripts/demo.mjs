@@ -42,7 +42,7 @@ async function main() {
 
   const runId = new Date().toISOString().replace(/[:.]/g, "-");
   const files = [];
-  for (const route of ["ping", "work"]) {
+  for (const route of ["ping", "work", "db-read", "db-write"]) {
     const output = `data/raw/${runId}-${route}.json`;
     const args = [
       "scripts/measure.mjs",

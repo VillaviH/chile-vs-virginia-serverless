@@ -19,6 +19,8 @@
         <span>sa-west-1</span>
         <span>us-east-1</span>
         <span>Terraform</span>
+        <span>Lambda</span>
+        <span>DynamoDB</span>
         <span>Amplify Gen 3</span>
       </div>
     </div>
@@ -65,6 +67,13 @@
           </dl>
         </article>
       </div>
+    </section>
+
+    <section class="panel architecture-panel">
+      <p class="eyebrow dark">Arquitectura de la demo</p>
+      <h2>Escenario A para medir la base, escenario B para acercarse a una aplicación real</h2>
+      <p class="muted">La sonda en Ecuador llama directamente a cada región. El escenario A mide API Gateway y Lambda; el B añade una tabla DynamoDB local en cada región. Amplify solo publica los resultados.</p>
+      <img class="architecture-diagram" src="./arquitectura.svg" alt="Diagrama de la sonda en Ecuador conectada a API Gateway, Lambda y DynamoDB en Chile y Virginia, con resultados publicados en Amplify Gen 3" loading="lazy">
     </section>
 
     <section class="panel">
@@ -122,6 +131,7 @@
         <button type="button" data-requests="10000000">10 millones</button>
         <button type="button" data-requests="100000000">100 millones</button>
       </div>
+      <h3>Escenario A · cómputo</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Concepto</th><th>Chile · sa-west-1</th><th>Virginia · us-east-1</th></tr></thead>
@@ -129,13 +139,23 @@
         </table>
       </div>
       <p id="pricing-context" class="footnote"></p>
+
+      <h3>Escenario B · transacción con DynamoDB</h3>
+      <p class="muted">Una transacción incluye una lectura y una escritura: dos llamadas a API Gateway, dos invocaciones Lambda y una operación de cada tipo en DynamoDB.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Concepto</th><th>Chile · sa-west-1</th><th>Virginia · us-east-1</th></tr></thead>
+          <tbody id="cost-results-b"></tbody>
+        </table>
+      </div>
+      <p id="pricing-context-b" class="footnote"></p>
       <ul id="pricing-assumptions" class="assumptions"></ul>
     </section>
 
     <section class="method-grid">
       <article>
         <h2>Cómo se mide</h2>
-        <p>API Gateway REST regional y Lambda con el mismo código, runtime, memoria y arquitectura. Las solicitudes se alternan entre regiones para reducir sesgos de orden.</p>
+        <p>API Gateway REST regional y Lambda con el mismo código, runtime, memoria y arquitectura. El escenario B añade una tabla DynamoDB independiente por región. Las solicitudes se alternan para reducir sesgos de orden.</p>
       </article>
       <article>
         <h2>Qué no mide</h2>

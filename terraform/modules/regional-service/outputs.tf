@@ -9,3 +9,7 @@ output "function_name" {
 output "lambda_log_group" {
   value = aws_cloudwatch_log_group.lambda.name
 }
+
+output "table_name" {
+  value = aws_dynamodb_table.items.name
+}

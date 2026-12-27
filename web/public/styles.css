@@ -93,6 +93,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .scenario-buttons button { padding: 7px 11px; background: #eaf0f8; color: var(--ink); font-size: .82rem; }
 .assumptions { color: var(--muted); font-size: .8rem; }
 .total-row td { background: #f3f7fb; font-size: 1rem; font-weight: 850; }
+.architecture-diagram { display: block; width: 100%; height: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 12px; background: #f4f6fa; }
+.cost-panel h3 { margin: 28px 0 8px; font-size: 1.1rem; }
 
 .method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .method-grid article { padding: 22px; }

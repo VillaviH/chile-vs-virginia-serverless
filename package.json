@@ -5,14 +5,17 @@
   "type": "module",
   "description": "Benchmark reproducible de una aplicación serverless en AWS Chile y Virginia, medido desde Ecuador.",
   "scripts": {
+    "build": "npm run build:lambda && npm run build:diagrams",
+    "build:lambda": "npm --prefix lambda ci && npm --prefix lambda run build",
+    "build:diagrams": "dot -Tsvg docs/arquitectura.dot -o docs/arquitectura.svg && dot -Tpng -Gdpi=144 docs/arquitectura.dot -o docs/arquitectura.png && cp docs/arquitectura.svg web/public/arquitectura.svg",
     "demo": "node scripts/demo.mjs",
     "configure": "node scripts/configure.mjs",
     "measure": "node scripts/measure.mjs",
     "collect": "node scripts/collect-lambda-metrics.mjs",
     "summarize": "node scripts/summarize.mjs",
     "pricing": "python3 scripts/update-pricing.py",
-    "article": "node scripts/generate-article.mjs && pandoc docs/articulo.md --toc --number-sections --metadata lang=es-EC -o docs/articulo.docx",
-    "check": "node --check lambda/index.mjs && node --check scripts/measure.mjs && node --check scripts/summarize.mjs && node --check scripts/demo.mjs && node --check scripts/generate-article.mjs && node --check web/public/app.js",
+    "article": "npm run build:diagrams && node scripts/generate-article.mjs && pandoc docs/articulo.md --resource-path=docs --toc --number-sections --metadata lang=es-EC -o docs/articulo.docx",
+    "check": "node --check lambda/index.mjs && node --check scripts/measure.mjs && node --check scripts/summarize.mjs && node --check scripts/demo.mjs && node --check scripts/collect-lambda-metrics.mjs && node --check scripts/configure.mjs && node --check scripts/generate-article.mjs && node --check web/public/app.js",
     "test": "node --test scripts/*.test.mjs"
   },
   "engines": {

@@ -4,7 +4,7 @@
 
 [Demo en Amplify Gen 3](https://preview-xsp2--chile-vs-virginia-serverless.amplify.app) · [Artículo en Word](docs/articulo.docx)
 
-Laboratorio reproducible para comparar AWS Chile (`sa-west-1`) y Norte de Virginia (`us-east-1`) con Terraform, API Gateway REST, Lambda arm64 y un dashboard estático publicado con Amplify Gen 3.
+Laboratorio reproducible para comparar AWS Chile (`sa-west-1`) y Norte de Virginia (`us-east-1`) con Terraform, API Gateway REST, Lambda arm64, DynamoDB y un dashboard estático publicado con Amplify Gen 3.
 
 > La medición incluida es preliminar y proviene de una red en Ecuador. No representa a todo el país ni constituye una recomendación universal de región.
 
@@ -13,6 +13,8 @@ Laboratorio reproducible para comparar AWS Chile (`sa-west-1`) y Norte de Virgin
 - La misma función Lambda y API Gateway REST regional en Chile y Virginia.
 - `/ping`: respuesta mínima para medir HTTP.
 - `/work`: carga SHA-256 fija para medir duración y estimar cómputo.
+- `/db-read` y `/db-write`: escenario B con tablas DynamoDB On-Demand independientes, una por región, con la misma semilla y sin Global Tables.
+- Diagrama de arquitectura en SVG/PNG para el artículo y el dashboard.
 - Logs con retención de siete días.
 - Throttling de 5 solicitudes/segundo por API, sin concurrencia reservada ni provisioned concurrency.
 - Sonda Node.js que alterna regiones, guarda JSON/CSV y obtiene `Billed Duration` de CloudWatch.
@@ -35,6 +37,7 @@ Amplify **no** forma parte del camino medido. El dashboard se publica una sola v
 ```bash
 git clone https://github.com/VillaviH/chile-vs-virginia-serverless.git
 cd chile-vs-virginia-serverless
+npm run build          # Empaqueta Lambda y genera los diagramas.
 
 cd terraform
 cp terraform.tfvars.example terraform.tfvars
@@ -46,7 +49,7 @@ cd ..
 
 npm run configure   # Lee los endpoints de Terraform.
 npm run pricing     # Descarga precios On Demand vigentes.
-npm run demo        # Mide /ping y /work, enriquece y resume.
+npm run demo        # Mide /ping, /work, /db-read y /db-write.
 npm run article     # Genera docs/articulo.md y docs/articulo.docx.
 ```
 
@@ -76,6 +79,7 @@ aws amplifygen3 deploy
 ```bash
 npm test
 npm run check
+npm run build
 cd terraform
 terraform fmt -check -recursive
 terraform validate
@@ -87,24 +91,25 @@ La demo también comprueba que:
 2. Las solicitudes se completan y se guardan las muestras.
 3. CloudWatch contiene los eventos `REPORT` de Lambda.
 4. El resumen calcula percentiles, jitter y errores.
-5. El dashboard recibe `results.json`, `pricing.json` y `endpoints.json`.
+5. El escenario B lee y escribe en DynamoDB y devuelve latencia interna.
+6. El dashboard recibe `results.json`, `pricing.json`, `endpoints.json` y el diagrama SVG.
 
 ## Estructura
 
 ```text
-lambda/                 Función Node.js idéntica para ambas regiones
+lambda/                 Fuente y empaquetado del mismo artefacto para ambas regiones
 terraform/              Infraestructura multirregión
 scripts/                Sonda, resumen, precios y generador del artículo
 data/raw/               Mediciones JSON con metadatos de origen
 data/results.csv        Serie tabular para análisis
 data/pricing.json       Precios y fecha de consulta
-web/public/             Dashboard para Amplify Gen 3
-docs/                   Artículo Markdown y Word
+web/public/             Dashboard y diagrama para Amplify Gen 3
+docs/                   Artículo Markdown/Word y diagrama PNG/SVG
 ```
 
 ## Costos y seguridad
 
-La demo evita NAT Gateway, bases de datos y provisioned concurrency. Aun así, API Gateway, Lambda, CloudWatch y Amplify pueden generar cargos. Configura un presupuesto y destruye los recursos al terminar.
+El escenario A evita bases de datos. El escenario B usa DynamoDB On-Demand con escritura en una clave fija para no hacer crecer la tabla. No hay NAT Gateway ni provisioned concurrency. Aun así, API Gateway, Lambda, DynamoDB, CloudWatch y Amplify pueden generar cargos. Configura un presupuesto y destruye los recursos al terminar.
 
 Los endpoints son públicos para facilitar la demo, pero solo ejecutan trabajo fijo. CORS no es autenticación; la protección de costo se basa en throttling, la cuota de concurrencia de la cuenta y payloads acotados. No publiques `.tfstate`, `terraform.tfvars`, credenciales, direcciones IP ni logs sin revisar.
 

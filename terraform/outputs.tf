@@ -17,7 +17,17 @@ output "functions" {
 output "smoke_test_commands" {
   description = "Comandos para comprobar ambas regiones."
   value = {
-    chile    = "curl -fsS '${module.chile.api_endpoint}/ping'"
-    virginia = "curl -fsS '${module.virginia.api_endpoint}/ping'"
+    chile            = "curl -fsS '${module.chile.api_endpoint}/ping'"
+    virginia         = "curl -fsS '${module.virginia.api_endpoint}/ping'"
+    chile_db_read    = "curl -fsS '${module.chile.api_endpoint}/db-read'"
+    virginia_db_read = "curl -fsS '${module.virginia.api_endpoint}/db-read'"
+  }
+}
+
+output "tables" {
+  description = "Tablas DynamoDB regionales del escenario B."
+  value = {
+    "sa-west-1" = module.chile.table_name
+    "us-east-1" = module.virginia.table_name
   }
 }

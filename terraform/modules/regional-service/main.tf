@@ -1,6 +1,7 @@
 locals {
   function_name = "${var.name_prefix}-${var.region_key}"
-  routes        = toset(["ping", "work"])
+  routes        = toset(["ping", "work", "db-read", "db-write"])
+  seed_payload  = join("", [for _ in range(512) : "x"])
 }
 
 resource "aws_cloudwatch_log_group" "lambda" {
@@ -28,6 +29,44 @@ resource "aws_iam_role_policy_attachment" "lambda_logs" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
+resource "aws_dynamodb_table" "items" {
+  name         = "${local.function_name}-items"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "pk"
+
+  attribute {
+    name = "pk"
+    type = "S"
+  }
+}
+
+resource "aws_dynamodb_table_item" "read_seed" {
+  table_name = aws_dynamodb_table.items.name
+  hash_key   = aws_dynamodb_table.items.hash_key
+  item = jsonencode({
+    pk      = { S = "benchmark#read" }
+    payload = { S = local.seed_payload }
+    version = { N = "1" }
+  })
+}
+
+data "aws_iam_policy_document" "dynamodb" {
+  statement {
+    sid = "BenchmarkItems"
+    actions = [
+      "dynamodb:GetItem",
+      "dynamodb:PutItem"
+    ]
+    resources = [aws_dynamodb_table.items.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "dynamodb" {
+  name   = "${local.function_name}-dynamodb"
+  role   = aws_iam_role.lambda.id
+  policy = data.aws_iam_policy_document.dynamodb.json
+}
+
 resource "aws_lambda_function" "api" {
   function_name    = local.function_name
   role             = aws_iam_role.lambda.arn
@@ -46,12 +85,14 @@ resource "aws_lambda_function" "api" {
       APP_REGION          = var.region
       WORK_UNITS          = tostring(var.work_units)
       CORS_ALLOWED_ORIGIN = var.cors_allowed_origin
+      TABLE_NAME          = aws_dynamodb_table.items.name
     }
   }
 
   depends_on = [
     aws_cloudwatch_log_group.lambda,
-    aws_iam_role_policy_attachment.lambda_logs
+    aws_iam_role_policy_attachment.lambda_logs,
+    aws_iam_role_policy.dynamodb
   ]
 }
 
